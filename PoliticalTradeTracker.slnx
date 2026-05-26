@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PoliticalTradeTracker.Api/PoliticalTradeTracker.Api.csproj" />
+    <Project Path="src/PoliticalTradeTracker.Core/PoliticalTradeTracker.Core.csproj" />
+    <Project Path="src/PoliticalTradeTracker.Infrastructure/PoliticalTradeTracker.Infrastructure.csproj" />
+    <Project Path="src/PoliticalTradeTracker.Simulator/PoliticalTradeTracker.Simulator.csproj" />
+  </Folder>
+</Solution>
