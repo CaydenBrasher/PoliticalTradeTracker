@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 *.swp
 obj/
 bin/
+scraper/.env
+scraper/__pycache__/
+scraper/*.pyc
