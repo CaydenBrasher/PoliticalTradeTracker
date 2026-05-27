@@ -485,3 +485,4 @@ bin/
 scraper/.env
 scraper/__pycache__/
 scraper/*.pyc
+scraper/venv/
