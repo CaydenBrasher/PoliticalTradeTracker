@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PoliticalTradeTracker.Api.Endpoints;
 using PoliticalTradeTracker.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -17,10 +28,17 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors();
+
 app.MapGet("/health", async (AppDbContext db) =>
 {
     await db.Database.CanConnectAsync();
     return Results.Ok("Database connection successful");
 });
+
+app.MapTradeEndpoints();
+app.MapPoliticianEndpoints();
+app.MapFilingEndpoints();
+app.MapDebugEndpoints();
 
 app.Run();
