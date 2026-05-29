@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using PoliticalTradeTracker.Api.Endpoints;
 using PoliticalTradeTracker.Infrastructure;
+using PoliticalTradeTracker.Simulator;
+using PoliticalTradeTracker.Core.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<ISimulatorService, SimulatorService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -43,5 +47,6 @@ app.MapCorporateInsiderEndpoints();
 app.MapCorporateInsiderTradeEndpoints();
 app.MapCorporateInsiderFilingEndpoints();
 app.MapDebugEndpoints();
+app.MapSimulatorEndpoints();
 
 app.Run();
