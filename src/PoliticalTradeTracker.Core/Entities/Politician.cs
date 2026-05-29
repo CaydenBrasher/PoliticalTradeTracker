@@ -9,6 +9,6 @@ public class Politician
     public string? State { get; set; }
     public string? PhotoUrl { get; set; }
     public DateTime CreatedAt { get; set; }
-    public ICollection<Trade> Trades { get; set; } = new List<Trade>();
-    public ICollection<Filing> Filings { get; set; } = new List<Filing>();
+    public ICollection<PoliticianTrade> Trades { get; set; } = new List<PoliticianTrade>();
+    public ICollection<PoliticianFiling> Filings { get; set; } = new List<PoliticianFiling>();
 }

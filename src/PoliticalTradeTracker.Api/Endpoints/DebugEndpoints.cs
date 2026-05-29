@@ -9,16 +9,27 @@ public static class DebugEndpoints
     {
         app.MapGet("/debug", async (AppDbContext db) =>
         {
-            var count = await db.Politicians.CountAsync();
-            var raw = await db.Database.SqlQueryRaw<string>(
-                "SELECT name FROM politicians LIMIT 3"
-            ).ToListAsync();
-            return Results.Ok(new { count, sample = raw });
+            var politicianCount = await db.Politicians.CountAsync();
+            var politicianTradeCount = await db.PoliticianTrades.CountAsync();
+            var politicianFilingCount = await db.PoliticianFilings.CountAsync();
+            var corporateInsiderCount = await db.CorporateInsiders.CountAsync();
+            var corporateInsiderFilingCount = await db.CorporateInsiderFilings.CountAsync();
+            var corporateInsiderTradeCount = await db.CorporateInsiderTrades.CountAsync();
+
+            return Results.Ok(new
+            {
+                politicians = politicianCount,
+                politicianTrades = politicianTradeCount,
+                politicianFilings = politicianFilingCount,
+                corporateInsiders = corporateInsiderCount,
+                corporateInsiderFilings = corporateInsiderFilingCount,
+                corporateInsiderTrades = corporateInsiderTradeCount
+            });
         });
 
-        app.MapGet("/debug/trades", async (AppDbContext db) =>
+        app.MapGet("/debug/politician-trades", async (AppDbContext db) =>
         {
-            var trades = await db.Trades
+            var trades = await db.PoliticianTrades
                 .Take(5)
                 .Select(t => new
                 {
@@ -27,6 +38,22 @@ public static class DebugEndpoints
                     t.AssetName,
                     t.TradeType,
                     t.PoliticianId
+                })
+                .ToListAsync();
+            return Results.Ok(trades);
+        });
+
+        app.MapGet("/debug/corporate-insider-trades", async (AppDbContext db) =>
+        {
+            var trades = await db.CorporateInsiderTrades
+                .Take(5)
+                .Select(t => new
+                {
+                    t.Id,
+                    t.Ticker,
+                    t.AssetName,
+                    t.TradeType,
+                    t.InsiderId
                 })
                 .ToListAsync();
             return Results.Ok(trades);

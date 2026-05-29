@@ -3,17 +3,17 @@ using PoliticalTradeTracker.Infrastructure;
 
 namespace PoliticalTradeTracker.Api.Endpoints;
 
-public static class FilingEndpoints
+public static class PoliticianFilingEndpoints
 {
-    public static void MapFilingEndpoints(this WebApplication app)
+    public static void MapPoliticianFilingEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/filings", async (
+        app.MapGet("/api/politician-filings", async (
             AppDbContext db,
             Guid? politicianId,
             int page = 1,
             int pageSize = 50) =>
         {
-            var query = db.Filings.AsQueryable();
+            var query = db.PoliticianFilings.AsQueryable();
 
             if (politicianId.HasValue)
                 query = query.Where(f => f.PoliticianId == politicianId.Value);
@@ -47,10 +47,10 @@ public static class FilingEndpoints
             return Results.Ok(new { total, page, pageSize, filings });
         });
 
-        app.MapGet("/api/filings/{id}", async (AppDbContext db, Guid id) =>
+        app.MapGet("/api/politician-filings/{id}", async (AppDbContext db, Guid id) =>
         {
             var filing = await (
-                from f in db.Filings
+                from f in db.PoliticianFilings
                 join p in db.Politicians on f.PoliticianId equals p.Id
                 where f.Id == id
                 select new
@@ -68,7 +68,7 @@ public static class FilingEndpoints
                         p.Party,
                         p.State
                     },
-                    Trades = db.Trades
+                    Trades = db.PoliticianTrades
                         .Where(t => t.FilingId == f.Id)
                         .Select(t => new
                         {

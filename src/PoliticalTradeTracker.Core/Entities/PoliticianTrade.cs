@@ -1,6 +1,6 @@
 namespace PoliticalTradeTracker.Core.Entities;
 
-public class Trade
+public class PoliticianTrade
 {
     public Guid Id { get; set; }
     public Guid FilingId { get; set; }
@@ -14,5 +14,5 @@ public class Trade
     public DateOnly FiledDate { get; set; }
     public DateTime CreatedAt { get; set; }
     public Politician Politician { get; set; } = default!;
-    public Filing Filing { get; set; } = default!;
+    public PoliticianFiling Filing { get; set; } = default!;
 }

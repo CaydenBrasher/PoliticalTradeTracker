@@ -8,8 +8,11 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Politician> Politicians => Set<Politician>();
-    public DbSet<Filing> Filings => Set<Filing>();
-    public DbSet<Trade> Trades => Set<Trade>();
+    public DbSet<PoliticianFiling> PoliticianFilings => Set<PoliticianFiling>();
+    public DbSet<PoliticianTrade> PoliticianTrades => Set<PoliticianTrade>();
+    public DbSet<CorporateInsider> CorporateInsiders => Set<CorporateInsider>();
+    public DbSet<CorporateInsiderFiling> CorporateInsiderFilings => Set<CorporateInsiderFiling>();
+    public DbSet<CorporateInsiderTrade> CorporateInsiderTrades => Set<CorporateInsiderTrade>();
     public DbSet<Price> Prices => Set<Price>();
     public DbSet<SimulatorSnapshot> SimulatorSnapshots => Set<SimulatorSnapshot>();
 
@@ -27,9 +30,9 @@ public class AppDbContext : DbContext
             e.Property(p => p.CreatedAt).HasColumnName("created_at");
         });
 
-        modelBuilder.Entity<Filing>(e =>
+        modelBuilder.Entity<PoliticianFiling>(e =>
         {
-            e.ToTable("filings");
+            e.ToTable("politician_filings");
             e.Property(p => p.Id).HasColumnName("id");
             e.Property(p => p.PoliticianId).HasColumnName("politician_id");
             e.Property(p => p.FilingDate).HasColumnName("filing_date");
@@ -38,9 +41,9 @@ public class AppDbContext : DbContext
             e.Property(p => p.CreatedAt).HasColumnName("created_at");
         });
 
-        modelBuilder.Entity<Trade>(e =>
+        modelBuilder.Entity<PoliticianTrade>(e =>
         {
-            e.ToTable("trades");
+            e.ToTable("politician_trades");
             e.Property(p => p.Id).HasColumnName("id");
             e.Property(p => p.FilingId).HasColumnName("filing_id");
             e.Property(p => p.PoliticianId).HasColumnName("politician_id");
@@ -49,6 +52,47 @@ public class AppDbContext : DbContext
             e.Property(p => p.TradeType).HasColumnName("trade_type");
             e.Property(p => p.AmountLow).HasColumnName("amount_low");
             e.Property(p => p.AmountHigh).HasColumnName("amount_high");
+            e.Property(p => p.TransactionDate).HasColumnName("transaction_date");
+            e.Property(p => p.FiledDate).HasColumnName("filed_date");
+            e.Property(p => p.CreatedAt).HasColumnName("created_at");
+        });
+
+        modelBuilder.Entity<CorporateInsider>(e =>
+        {
+            e.ToTable("corporate_insiders");
+            e.Property(p => p.Id).HasColumnName("id");
+            e.Property(p => p.Name).HasColumnName("name");
+            e.Property(p => p.Company).HasColumnName("company");
+            e.Property(p => p.Ticker).HasColumnName("ticker");
+            e.Property(p => p.Title).HasColumnName("title");
+            e.Property(p => p.Cik).HasColumnName("cik");
+            e.Property(p => p.CreatedAt).HasColumnName("created_at");
+        });
+
+        modelBuilder.Entity<CorporateInsiderFiling>(e =>
+        {
+            e.ToTable("corporate_insider_filings");
+            e.Property(p => p.Id).HasColumnName("id");
+            e.Property(p => p.InsiderId).HasColumnName("insider_id");
+            e.Property(p => p.FilingDate).HasColumnName("filing_date");
+            e.Property(p => p.PeriodOfReport).HasColumnName("period_of_report");
+            e.Property(p => p.AccessionNumber).HasColumnName("accession_number");
+            e.Property(p => p.SourceUrl).HasColumnName("source_url");
+            e.Property(p => p.CreatedAt).HasColumnName("created_at");
+        });
+
+        modelBuilder.Entity<CorporateInsiderTrade>(e =>
+        {
+            e.ToTable("corporate_insider_trades");
+            e.Property(p => p.Id).HasColumnName("id");
+            e.Property(p => p.InsiderId).HasColumnName("insider_id");
+            e.Property(p => p.FilingId).HasColumnName("filing_id");
+            e.Property(p => p.Ticker).HasColumnName("ticker");
+            e.Property(p => p.AssetName).HasColumnName("asset_name");
+            e.Property(p => p.TradeType).HasColumnName("trade_type");
+            e.Property(p => p.Shares).HasColumnName("shares");
+            e.Property(p => p.PricePerShare).HasColumnName("price_per_share");
+            e.Property(p => p.TotalValue).HasColumnName("total_value");
             e.Property(p => p.TransactionDate).HasColumnName("transaction_date");
             e.Property(p => p.FiledDate).HasColumnName("filed_date");
             e.Property(p => p.CreatedAt).HasColumnName("created_at");

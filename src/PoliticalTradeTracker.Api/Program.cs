@@ -36,9 +36,12 @@ app.MapGet("/health", async (AppDbContext db) =>
     return Results.Ok("Database connection successful");
 });
 
-app.MapTradeEndpoints();
 app.MapPoliticianEndpoints();
-app.MapFilingEndpoints();
+app.MapPoliticianTradeEndpoints();
+app.MapPoliticianFilingEndpoints();
+app.MapCorporateInsiderEndpoints();
+app.MapCorporateInsiderTradeEndpoints();
+app.MapCorporateInsiderFilingEndpoints();
 app.MapDebugEndpoints();
 
 app.Run();

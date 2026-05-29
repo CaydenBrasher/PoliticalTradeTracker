@@ -3,18 +3,18 @@ using PoliticalTradeTracker.Infrastructure;
 
 namespace PoliticalTradeTracker.Api.Endpoints;
 
-public static class TradeEndpoints
+public static class PoliticianTradeEndpoints
 {
-    public static void MapTradeEndpoints(this WebApplication app)
+    public static void MapPoliticianTradeEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/trades", async (
+        app.MapGet("/api/politician-trades", async (
             AppDbContext db,
             string? ticker,
             string? politician,
             int page = 1,
             int pageSize = 50) =>
         {
-            var tradesQuery = db.Trades.AsQueryable();
+            var tradesQuery = db.PoliticianTrades.AsQueryable();
             var politiciansQuery = db.Politicians.AsQueryable();
 
             if (!string.IsNullOrEmpty(ticker))
@@ -55,10 +55,12 @@ public static class TradeEndpoints
             return Results.Ok(new { total, page, pageSize, trades });
         });
 
-        app.MapGet("/api/trades/ticker/{symbol}", async (AppDbContext db, string symbol) =>
+        app.MapGet("/api/politician-trades/ticker/{symbol}", async (
+            AppDbContext db,
+            string symbol) =>
         {
             var trades = await (
-                from t in db.Trades
+                from t in db.PoliticianTrades
                 join p in db.Politicians on t.PoliticianId equals p.Id
                 where t.Ticker == symbol.ToUpper()
                 orderby t.FiledDate descending

@@ -19,7 +19,7 @@ public static class PoliticianEndpoints
                         p.Chamber,
                         p.Party,
                         p.State,
-                        TradeCount = db.Trades.Count(t => t.PoliticianId == p.Id)
+                        TradeCount = db.PoliticianTrades.Count(t => t.PoliticianId == p.Id)
                     })
                 .ToListAsync();
 
@@ -44,7 +44,7 @@ public static class PoliticianEndpoints
                 return Results.NotFound();
 
             var trades = await (
-                    from t in db.Trades
+                    from t in db.PoliticianTrades
                     where t.PoliticianId == id
                     orderby t.FiledDate descending
                     select new
