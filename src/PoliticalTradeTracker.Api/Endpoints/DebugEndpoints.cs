@@ -58,5 +58,13 @@ public static class DebugEndpoints
                 .ToListAsync();
             return Results.Ok(trades);
         });
+        
+        app.MapGet("/debug/raw", async (AppDbContext db) =>
+        {
+            var result = await db.Database
+                .SqlQueryRaw<string>("SELECT name FROM politicians LIMIT 3")
+                .ToListAsync();
+            return Results.Ok(new { count = result.Count, names = result });
+        });
     }
 }
