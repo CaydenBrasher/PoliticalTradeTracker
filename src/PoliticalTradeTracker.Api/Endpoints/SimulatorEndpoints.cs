@@ -67,9 +67,16 @@ public static class SimulatorEndpoints
             return Results.Ok(leaderboard);
         });
 
-        app.MapPost("/api/simulator/run-all", async (ISimulatorService simulator) =>
+        app.MapPost("/api/simulator/run-all", async (
+            ISimulatorService simulator,
+            IServiceProvider services) =>
         {
-            _ = Task.Run(() => simulator.SimulateAllPoliticiansAsync());
+            _ = Task.Run(async () =>
+            {
+                using var scope = services.CreateScope();
+                var scopedSimulator = scope.ServiceProvider.GetRequiredService<ISimulatorService>();
+                await scopedSimulator.SimulateAllPoliticiansAsync();
+            });
             return Results.Ok("Simulation started in background");
         });
 

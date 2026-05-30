@@ -74,5 +74,34 @@ public static class DebugEndpoints
                 .ToListAsync();
             return Results.Ok(result);
         });
+        
+        app.MapGet("/debug/simulator/{id}", async (AppDbContext db, Guid id) =>
+        {
+            var politician = await db.Politicians.FirstOrDefaultAsync(p => p.Id == id);
+            if (politician is null) return Results.NotFound();
+
+            var trades = await db.PoliticianTrades
+                .Where(t => t.PoliticianId == id && t.Ticker != null)
+                .ToListAsync();
+
+            var tickers = trades.Select(t => t.Ticker!).Distinct().ToList();
+
+            var priceCount = await db.Prices
+                .Where(p => tickers.Contains(p.Ticker))
+                .CountAsync();
+
+            var spyCount = await db.Prices
+                .Where(p => p.Ticker == "SPY")
+                .CountAsync();
+
+            return Results.Ok(new
+            {
+                politician = politician.Name,
+                tradeCount = trades.Count,
+                tickers,
+                priceRowsForTickers = priceCount,
+                spyPriceRows = spyCount
+            });
+        });
     }
 }

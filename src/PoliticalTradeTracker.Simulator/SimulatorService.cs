@@ -25,8 +25,8 @@ public class SimulatorService : ISimulatorService
 
         var trades = await _db.PoliticianTrades
             .Where(t => t.PoliticianId == politicianId
-                && t.Ticker != null
-                && (t.TradeType == "purchase" || t.TradeType == "sale"))
+                        && t.Ticker != null
+                        && (t.TradeType == "purchase" || t.TradeType == "sale"))
             .OrderBy(t => t.FiledDate)
             .ToListAsync();
 
@@ -133,14 +133,17 @@ public class SimulatorService : ISimulatorService
         {
             try
             {
-                await SimulatePoliticianAsync(politician.Id);
-                Console.WriteLine($"  Done: {politician.Name}");
+                var result = await SimulatePoliticianAsync(politician.Id);
+                Console.WriteLine($"Done: {politician.Name} — return: {result.TotalReturn:P2}");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"  Error: {politician.Name} — {ex.Message}");
+                Console.WriteLine($"Error: {politician.Name} — {ex.Message}");
+                Console.WriteLine(ex.StackTrace);
             }
         }
+
+        Console.WriteLine("Simulation complete.");
     }
 
     private async Task StoreSnapshotsAsync(
@@ -151,62 +154,75 @@ public class SimulatorService : ISimulatorService
         List<PoliticianTrade> trades,
         List<Price> spyPrices)
     {
-        // Remove existing snapshots
-        var existing = _db.SimulatorSnapshots
-            .Where(s => s.PoliticianId == politicianId);
-        _db.SimulatorSnapshots.RemoveRange(existing);
-
-        var spyStartPrice = GetPriceOnOrAfter(spyPrices, startDate);
-        if (spyStartPrice == 0) return;
-
-        // Generate monthly snapshots
-        var current = startDate;
-        while (current <= endDate)
+        try
         {
-            var spyPrice = GetPriceOnOrAfter(spyPrices, current);
-            var spyValue = spyStartPrice > 0
-                ? 10000m * (spyPrice / spyStartPrice)
-                : 10000m;
+            var existing = _db.SimulatorSnapshots
+                .Where(s => s.PoliticianId == politicianId);
+            _db.SimulatorSnapshots.RemoveRange(existing);
 
-            // Calculate portfolio value at this point in time
-            var activeTrades = trades
-                .Where(t => t.FiledDate.AddDays(1) <= current && t.Ticker != null)
-                .ToList();
-
-            decimal portfolioValue = 10000m;
-            if (activeTrades.Any())
+            var spyStartPrice = GetPriceOnOrAfter(spyPrices, startDate);
+            if (spyStartPrice == 0)
             {
-                var totalSize = activeTrades.Sum(t => GetPositionSize(t));
-                foreach (var trade in activeTrades)
-                {
-                    var tickerPrices = pricesByTicker.GetValueOrDefault(trade.Ticker!, new List<Price>());
-                    var entryPrice = GetPriceOnOrAfter(tickerPrices, trade.FiledDate.AddDays(1));
-                    var currentPrice = GetPriceOnOrAfter(tickerPrices, current);
-
-                    if (entryPrice == 0 || currentPrice == 0 || totalSize == 0) continue;
-
-                    var weight = GetPositionSize(trade) / totalSize;
-                    var ret = trade.TradeType == "purchase"
-                        ? (currentPrice - entryPrice) / entryPrice
-                        : (entryPrice - currentPrice) / entryPrice;
-
-                    portfolioValue += 10000m * weight * ret;
-                }
+                Console.WriteLine($"  No SPY price found for {startDate}");
+                return;
             }
 
-            _db.SimulatorSnapshots.Add(new SimulatorSnapshot
+            var current = startDate;
+            int snapshotCount = 0;
+
+            while (current <= endDate)
             {
-                Id = Guid.NewGuid(),
-                PoliticianId = politicianId,
-                Date = current,
-                PortfolioValue = portfolioValue,
-                SpyValue = spyValue
-            });
+                var spyPrice = GetPriceOnOrAfter(spyPrices, current);
+                var spyValue = spyStartPrice > 0
+                    ? 10000m * (spyPrice / spyStartPrice)
+                    : 10000m;
 
-            current = current.AddMonths(1);
+                var activeTrades = trades
+                    .Where(t => t.FiledDate.AddDays(1) <= current && t.Ticker != null)
+                    .ToList();
+
+                decimal portfolioValue = 10000m;
+                if (activeTrades.Any())
+                {
+                    var totalSize = activeTrades.Sum(t => GetPositionSize(t));
+                    foreach (var trade in activeTrades)
+                    {
+                        var tickerPrices = pricesByTicker.GetValueOrDefault(trade.Ticker!, new List<Price>());
+                        var entryPrice = GetPriceOnOrAfter(tickerPrices, trade.FiledDate.AddDays(1));
+                        var currentPrice = GetPriceOnOrAfter(tickerPrices, current);
+
+                        if (entryPrice == 0 || currentPrice == 0 || totalSize == 0) continue;
+
+                        var weight = GetPositionSize(trade) / totalSize;
+                        var ret = trade.TradeType == "purchase"
+                            ? (currentPrice - entryPrice) / entryPrice
+                            : (entryPrice - currentPrice) / entryPrice;
+
+                        portfolioValue += 10000m * weight * ret;
+                    }
+                }
+
+                _db.SimulatorSnapshots.Add(new SimulatorSnapshot
+                {
+                    Id = Guid.NewGuid(),
+                    PoliticianId = politicianId,
+                    Date = current,
+                    PortfolioValue = portfolioValue,
+                    SpyValue = spyValue
+                });
+
+                snapshotCount++;
+                current = current.AddMonths(1);
+            }
+
+            await _db.SaveChangesAsync();
+            Console.WriteLine($"  Stored {snapshotCount} snapshots");
         }
-
-        await _db.SaveChangesAsync();
+        catch (Exception ex)
+        {
+            Console.WriteLine($"  Snapshot error: {ex.Message}");
+            Console.WriteLine(ex.StackTrace);
+        }
     }
 
     private decimal GetPriceOnOrAfter(List<Price> prices, DateOnly date)
