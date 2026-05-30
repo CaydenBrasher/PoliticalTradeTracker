@@ -3,6 +3,8 @@ using PoliticalTradeTracker.Api.Endpoints;
 using PoliticalTradeTracker.Infrastructure;
 using PoliticalTradeTracker.Simulator;
 using PoliticalTradeTracker.Core.Interfaces;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,22 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 100,
+                Window = TimeSpan.FromMinutes(1),
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                QueueLimit = 0
+            }));
+
+    options.RejectionStatusCode = 429;
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -33,6 +51,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.UseRateLimiter();
 
 app.MapGet("/health", async (AppDbContext db) =>
 {
@@ -48,5 +67,7 @@ app.MapCorporateInsiderTradeEndpoints();
 app.MapCorporateInsiderFilingEndpoints();
 app.MapDebugEndpoints();
 app.MapSimulatorEndpoints();
+app.MapStatsEndpoints();
+app.MapAllTradesEndpoints();
 
 app.Run();

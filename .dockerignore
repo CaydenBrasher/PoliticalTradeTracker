@@ -1,0 +1,13 @@
+**/.git
+**/.gitignore
+**/bin
+**/obj
+**/.vs
+**/.vscode
+**/node_modules
+scraper/venv
+scraper/__pycache__
+**/*.pyc
+.env
+appsettings.Development.json
+**/README.md
