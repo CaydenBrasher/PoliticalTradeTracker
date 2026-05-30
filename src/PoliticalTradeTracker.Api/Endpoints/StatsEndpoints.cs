@@ -309,5 +309,88 @@ public static class StatsEndpoints
                 over2Days = trades.Count(t => t.LagDays > 2)
             });
         });
+        
+        app.MapGet("/api/stats/corporate/late-filers", async (
+            AppDbContext db,
+            int minLagDays = 2) =>
+        {
+            var lateTrades = await (
+                    from t in db.CorporateInsiderTrades
+                    join i in db.CorporateInsiders on t.InsiderId equals i.Id
+                    let lagDays = t.FiledDate.DayNumber - t.TransactionDate.DayNumber
+                    where lagDays > minLagDays
+                    orderby lagDays descending
+                    select new
+                    {
+                        t.Id,
+                        t.Ticker,
+                        t.AssetName,
+                        t.TradeType,
+                        t.TransactionDate,
+                        t.FiledDate,
+                        LagDays = lagDays,
+                        Insider = new
+                        {
+                            i.Id,
+                            i.Name,
+                            i.Company,
+                            i.Title
+                        }
+                    })
+                .ToListAsync();
+
+            return Results.Ok(new
+            {
+                count = lateTrades.Count,
+                trades = lateTrades
+            });
+        });
+
+        app.MapGet("/api/stats/politicians/trade-type-breakdown", async (AppDbContext db) =>
+        {
+            var breakdown = await db.PoliticianTrades
+                .GroupBy(t => t.TradeType)
+                .Select(g => new
+                {
+                    TradeType = g.Key,
+                    Count = g.Count()
+                })
+                .OrderByDescending(g => g.Count)
+                .ToListAsync();
+
+            return Results.Ok(breakdown);
+        });
+        
+        app.MapGet("/api/stats/corporate/leaderboard", async (
+            AppDbContext db,
+            int top = 20) =>
+        {
+            var leaderboard = await (
+                    from i in db.CorporateInsiders
+                    let totalSold = db.CorporateInsiderTrades
+                        .Where(t => t.InsiderId == i.Id && t.TradeType == "sale" && t.TotalValue != null)
+                        .Sum(t => t.TotalValue ?? 0)
+                    let totalBought = db.CorporateInsiderTrades
+                        .Where(t => t.InsiderId == i.Id && t.TradeType == "purchase" && t.TotalValue != null)
+                        .Sum(t => t.TotalValue ?? 0)
+                    let tradeCount = db.CorporateInsiderTrades.Count(t => t.InsiderId == i.Id)
+                    where tradeCount > 0
+                    orderby totalSold descending
+                    select new
+                    {
+                        i.Id,
+                        i.Name,
+                        i.Company,
+                        i.Title,
+                        i.Ticker,
+                        TotalSold = totalSold,
+                        TotalBought = totalBought,
+                        TradeCount = tradeCount
+                    })
+                .Take(top)
+                .ToListAsync();
+
+            return Results.Ok(leaderboard);
+        });
     }
 }

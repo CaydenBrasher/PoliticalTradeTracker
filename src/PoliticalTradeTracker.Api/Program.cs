@@ -69,5 +69,6 @@ app.MapDebugEndpoints();
 app.MapSimulatorEndpoints();
 app.MapStatsEndpoints();
 app.MapAllTradesEndpoints();
+app.MapTickerEndpoints();
 
 app.Run();

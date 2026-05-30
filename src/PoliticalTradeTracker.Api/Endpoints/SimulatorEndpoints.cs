@@ -25,7 +25,6 @@ public static class SimulatorEndpoints
 
         app.MapGet("/api/simulator/leaderboard", async (
             AppDbContext db,
-            ISimulatorService simulator,
             int top = 20) =>
         {
             var snapshots = await db.SimulatorSnapshots
