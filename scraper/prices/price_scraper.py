@@ -68,19 +68,34 @@ def fetch_and_store_prices(ticker: str, period: str = "2y"):
     finally:
         conn.close()
 
+def get_already_loaded_tickers():
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT DISTINCT ticker FROM prices")
+            return set(row[0] for row in cur.fetchall())
+    finally:
+        conn.close()
+
 def run():
     print("Fetching unique tickers from database...")
     tickers = get_unique_tickers()
     print(f"Found {len(tickers)} unique tickers")
 
-    # Always include SPY as benchmark
     if "SPY" not in tickers:
         tickers.append("SPY")
+
+    already_loaded = get_already_loaded_tickers()
+    print(f"Already loaded: {len(already_loaded)} tickers, skipping...")
 
     total_inserted = 0
     failed = []
 
     for i, ticker in enumerate(tickers):
+        if ticker in already_loaded:
+            print(f"[{i+1}/{len(tickers)}] Skipping {ticker}")
+            continue
+
         print(f"[{i+1}/{len(tickers)}] Fetching {ticker}...")
         count = fetch_and_store_prices(ticker)
         if count > 0:
@@ -88,7 +103,7 @@ def run():
             total_inserted += count
         else:
             failed.append(ticker)
-        time.sleep(0.3)  # Be nice to Yahoo Finance
+        time.sleep(0.3)
 
     print(f"\nDone — {total_inserted} price rows inserted")
     if failed:
