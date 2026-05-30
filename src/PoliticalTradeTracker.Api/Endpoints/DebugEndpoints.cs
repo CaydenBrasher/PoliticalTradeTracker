@@ -66,5 +66,13 @@ public static class DebugEndpoints
                 .ToListAsync();
             return Results.Ok(new { count = result.Count, names = result });
         });
+        
+        app.MapGet("/debug/connection", async (AppDbContext db) =>
+        {
+            var result = await db.Database
+                .SqlQueryRaw<string>("SELECT current_database()")
+                .ToListAsync();
+            return Results.Ok(result);
+        });
     }
 }
