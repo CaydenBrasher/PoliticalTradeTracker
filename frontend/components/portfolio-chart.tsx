@@ -35,8 +35,7 @@ export function PortfolioChart({ snapshots }: { snapshots: Snapshot[] }) {
             contentStyle={{ background: "oklch(0.2 0.02 256)", border: "1px solid oklch(0.34 0.02 256)", borderRadius: 10, fontSize: 12 }}
             labelStyle={{ color: "oklch(0.68 0.018 252)" }}
             labelFormatter={(v) => formatDate(v as string)}
-            formatter={(value: number, name) => [formatCurrency(value, false), name]}
-          />
+            formatter={(value) => [formatCurrency(value as number, false), ""]}          />
           <Area type="monotone" dataKey="SPY" stroke="oklch(0.65 0.16 250)" strokeWidth={2} fill="url(#gSpy)" />
           <Area type="monotone" dataKey="Portfolio" stroke="oklch(0.78 0.16 295)" strokeWidth={2.5} fill="url(#gPortfolio)" />
         </AreaChart>
