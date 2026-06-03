@@ -64,6 +64,35 @@ export default function PoliticianDetail() {
         </Panel>
       </section>
 
+      <section className="mt-10">
+        <SectionHeading title="Trade history" />
+        <Panel>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm">
+              <thead>
+                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wider text-muted-foreground">
+                  <th className="px-4 py-3 font-medium">Ticker</th><th className="px-4 py-3 font-medium">Type</th>
+                  <th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3 font-medium">Transaction</th>
+                  <th className="px-4 py-3 font-medium">Filed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {trades.map((t) => (
+                  <tr key={t.id} className="border-b border-border/40 hover:bg-accent/40">
+                    <td className="px-4 py-3"><TickerChip symbol={t.ticker} /></td>
+                    <td className="px-4 py-3"><TradeTypeBadge tradeType={t.tradeType} /></td>
+                    <td className="tabular px-4 py-3 text-right">{formatAmountRange(t.amountLow, t.amountHigh)}</td>
+                    <td className="tabular px-4 py-3 text-muted-foreground">{formatDate(t.transactionDate)}</td>
+                    <td className="tabular px-4 py-3 text-muted-foreground">{formatDate(t.filedDate)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {trades.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No trades on record.</p>}
+          </div>
+        </Panel>
+      </section>
+
       {sim.data && sim.data.positions.length > 0 && (
         <section className="mt-10">
           <SectionHeading title="Simulated positions" />
@@ -93,35 +122,6 @@ export default function PoliticianDetail() {
           </Panel>
         </section>
       )}
-
-      <section className="mt-10">
-        <SectionHeading title="Trade history" />
-        <Panel>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead>
-                <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wider text-muted-foreground">
-                  <th className="px-4 py-3 font-medium">Ticker</th><th className="px-4 py-3 font-medium">Type</th>
-                  <th className="px-4 py-3 text-right font-medium">Amount</th><th className="px-4 py-3 font-medium">Transaction</th>
-                  <th className="px-4 py-3 font-medium">Filed</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trades.map((t) => (
-                  <tr key={t.id} className="border-b border-border/40 hover:bg-accent/40">
-                    <td className="px-4 py-3"><TickerChip symbol={t.ticker} /></td>
-                    <td className="px-4 py-3"><TradeTypeBadge tradeType={t.tradeType} /></td>
-                    <td className="tabular px-4 py-3 text-right">{formatAmountRange(t.amountLow, t.amountHigh)}</td>
-                    <td className="tabular px-4 py-3 text-muted-foreground">{formatDate(t.transactionDate)}</td>
-                    <td className="tabular px-4 py-3 text-muted-foreground">{formatDate(t.filedDate)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {trades.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No trades on record.</p>}
-          </div>
-        </Panel>
-      </section>
 
       <div className="mt-8">
         <Link href="/simulator" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
